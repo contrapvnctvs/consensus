@@ -1,0 +1,12 @@
+# Changelog
+
+## 1.0.0 · 2026-12-15
+- Prima versione generica (nome di lavoro DGB Consent), nata da "Abellaires Consent" 0.4.3 (banner su misura di abellaires.com).
+- Testi, colori, font, URL legali, regole di blocco, cookie e prefisso dataLayer diventano impostazioni per sito (Impostazioni › Consensus). Nessun dato di un cliente nel codice.
+- Testi predefiniti neutri in it, en, es, ca, fr, pt.
+- Lingua da WPML, Polylang o lingua del sito.
+- Esporta/importa la configurazione in JSON per copiarla tra siti.
+- Importazione del registro da un banner su misura precedente (tabella `ab_consent_log` ecc.), senza toccare la tabella vecchia.
+- Statistiche e widget in bacheca nella lingua dell'utente (it, ca, es, fr, en); le note sui cambi del banner diventano filtri prima/dopo.
+- Caricamento facoltativo di Google Tag Manager subito dopo il consenso predefinito.
+- Aggiornamenti da GitHub (plugin-update-checker 6) tramite l'allegato `consensus.zip` delle release.

@@ -1,0 +1,128 @@
+/* Consensus · stile di base. I colori arrivano dalle impostazioni (--consensus-*);
+   il CSS del sito, stampato dopo, può sovrascrivere qualsiasi cosa. */
+#cc-main {
+	--consensus-bg: oklch(99% 0.003 260);
+	--consensus-ink: oklch(22% 0.01 260);
+	--consensus-accent: oklch(55% 0.15 255);
+	--consensus-on-accent: oklch(99% 0 0);
+	--consensus-font: inherit;
+	--consensus-line: color-mix(in oklch, var(--consensus-ink) 14%, var(--consensus-bg));
+	--consensus-soft: color-mix(in oklch, var(--consensus-ink) 5%, var(--consensus-bg));
+
+	--cc-font-family: var(--consensus-font);
+	--cc-modal-border-radius: 16px;
+	--cc-btn-border-radius: 999px;
+	--cc-bg: var(--consensus-bg);
+	--cc-primary-color: var(--consensus-ink);
+	--cc-secondary-color: color-mix(in oklch, var(--consensus-ink) 80%, var(--consensus-bg));
+	--cc-link-color: var(--consensus-ink);
+	--cc-btn-primary-bg: var(--consensus-accent);
+	--cc-btn-primary-color: var(--consensus-on-accent);
+	--cc-btn-primary-border-color: var(--consensus-accent);
+	--cc-btn-primary-hover-bg: color-mix(in oklch, var(--consensus-accent) 85%, black);
+	--cc-btn-primary-hover-color: var(--consensus-on-accent);
+	--cc-btn-primary-hover-border-color: color-mix(in oklch, var(--consensus-accent) 85%, black);
+	--cc-btn-secondary-bg: var(--consensus-soft);
+	--cc-btn-secondary-color: var(--consensus-ink);
+	--cc-btn-secondary-border-color: var(--consensus-line);
+	--cc-btn-secondary-hover-bg: color-mix(in oklch, var(--consensus-ink) 10%, var(--consensus-bg));
+	--cc-btn-secondary-hover-color: var(--consensus-ink);
+	--cc-btn-secondary-hover-border-color: var(--consensus-line);
+	--cc-separator-border-color: var(--consensus-line);
+	--cc-toggle-on-bg: var(--consensus-accent);
+	--cc-toggle-off-bg: color-mix(in oklch, var(--consensus-ink) 40%, var(--consensus-bg));
+	--cc-toggle-readonly-bg: color-mix(in oklch, var(--consensus-accent) 35%, var(--consensus-bg));
+	--cc-cookie-category-block-bg: var(--consensus-bg);
+	--cc-cookie-category-block-border: var(--consensus-line);
+	--cc-cookie-category-block-hover-bg: var(--consensus-soft);
+	--cc-cookie-category-expanded-block-bg: var(--consensus-bg);
+	--cc-footer-bg: var(--consensus-soft);
+	--cc-footer-color: color-mix(in oklch, var(--consensus-ink) 80%, var(--consensus-bg));
+	--cc-footer-border-color: var(--consensus-line);
+	--cc-overlay-bg: oklch(20% 0.01 260 / 0.35);
+}
+
+#cc-main .cm { max-width: 27em; box-shadow: 0 18px 50px oklch(20% 0.02 260 / 0.25), 0 0 0 1px var(--consensus-line); }
+#cc-main .cm__texts { text-align: center; }
+#cc-main .cm__title { font-size: 1.4em; line-height: 1.2; }
+#cc-main .cm__desc { font-size: 15.5px; line-height: 1.55; }
+#cc-main .cm__btns { border-top: 0; padding-top: .4em; }
+#cc-main .cm__btn, #cc-main .pm__btn { min-height: 46px; font-size: 16px; font-weight: 700; transition: background-color .15s ease, transform .15s ease; }
+#cc-main .cm__btn:hover, #cc-main .pm__btn:hover { transform: translateY(-1px); }
+
+/* Accetta e Rifiuta sulla stessa riga e con lo stesso peso, anche su smartphone
+   (la libreria li impila con !important sotto i 640 px). */
+#cc-main .cm .cm__btns .cm__btn-group:first-child { display: flex !important; flex-direction: row !important; gap: 10px; }
+#cc-main .cm .cm__btns .cm__btn-group:first-child .cm__btn { flex: 1 1 0 !important; margin: 0 !important; min-width: 0; padding-left: .6em; padding-right: .6em; }
+#cc-main .cm__btn[data-role="necessary"],
+#cc-main .pm__btn[data-role="necessary"] {
+	background: var(--consensus-bg);
+	color: var(--consensus-ink);
+	border: 1px solid var(--consensus-ink);
+}
+#cc-main .cm__btn[data-role="necessary"]:hover,
+#cc-main .cm__btn[data-role="necessary"]:focus-visible,
+#cc-main .pm__btn[data-role="necessary"]:hover,
+#cc-main .pm__btn[data-role="necessary"]:focus-visible {
+	background: var(--consensus-soft);
+	color: var(--consensus-ink);
+	border-color: var(--consensus-ink);
+}
+/* "Scelgo io" come link */
+#cc-main .cm__btn--secondary:not([data-role="necessary"]) {
+	background: transparent !important;
+	border-color: transparent !important;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	font-weight: 400;
+	min-height: 40px;
+}
+#cc-main .cm__footer { justify-content: center; }
+#cc-main .cm__footer a { text-decoration: underline; text-underline-offset: 2px; }
+#cc-main .pm__section--toggle { border-radius: 12px; }
+
+/* Sfondo sfocato con il banner aperto */
+#cc-main::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	background: oklch(20% 0.01 260 / 0);
+	-webkit-backdrop-filter: blur(0);
+	backdrop-filter: blur(0);
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity .25s ease, visibility .25s ease;
+}
+html.show--consent #cc-main::before,
+html.show--preferences #cc-main::before {
+	background: oklch(20% 0.01 260 / 0.18);
+	-webkit-backdrop-filter: blur(4px);
+	backdrop-filter: blur(4px);
+	opacity: 1;
+	visibility: visible;
+}
+#cc-main .cm-wrapper, #cc-main .pm-wrapper { position: relative; z-index: 1; }
+html.disable--interaction #cc-main .cm-wrapper::before { background: transparent; }
+html.disable--interaction.show--consent #cc-main::before { pointer-events: auto; }
+
+/* Pulsante per riaprire (facoltativo) */
+#consensus-reopen {
+	position: fixed; left: 16px; bottom: 16px; z-index: 9998;
+	width: 46px; height: 46px; border-radius: 50%;
+	display: flex; align-items: center; justify-content: center;
+	padding: 0; cursor: pointer;
+	background: var(--consensus-accent, oklch(55% 0.15 255)); color: var(--consensus-on-accent, oklch(99% 0 0));
+	border: 2px solid oklch(100% 0 0);
+	box-shadow: 0 3px 10px oklch(20% 0.02 260 / 0.3);
+	transition: transform .15s ease;
+}
+#consensus-reopen:hover, #consensus-reopen:focus-visible { transform: scale(1.08) rotate(-8deg); outline: none; }
+
+@media (max-width: 640px) { #cc-main .cm__title { font-size: 1.25em; } }
+@media (prefers-reduced-motion: reduce) {
+	#cc-main .cm__btn, #cc-main .pm__btn, #consensus-reopen, #cc-main::before { transition: none; }
+	#cc-main .cm__btn:hover, #cc-main .pm__btn:hover, #consensus-reopen:hover { transform: none; }
+}
+@media print { #consensus-reopen, #cc-main::before { display: none; } }
