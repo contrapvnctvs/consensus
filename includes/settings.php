@@ -56,15 +56,23 @@ function consensus_defaults() {
 	);
 }
 
-function consensus_settings() {
+function consensus_settings( $refresh = false ) {
 	static $cache = null;
-	if ( null === $cache ) {
+	if ( null === $cache || $refresh ) {
 		$saved = get_option( 'consensus_settings', array() );
 		$cache = array_replace( consensus_defaults(), is_array( $saved ) ? $saved : array() );
 		$cache['colors'] = array_replace( consensus_defaults()['colors'], (array) $cache['colors'] );
 	}
 	return $cache;
 }
+
+/* Se l'opzione cambia durante la richiesta (salvataggio, importazione) si rilegge. */
+add_action( 'add_option_consensus_settings', function () {
+	consensus_settings( true );
+} );
+add_action( 'update_option_consensus_settings', function () {
+	consensus_settings( true );
+} );
 
 function consensus_get( $key ) {
 	$s = consensus_settings();

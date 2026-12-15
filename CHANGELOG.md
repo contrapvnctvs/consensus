@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1 · 2026-12-15
+- Le impostazioni si rileggono subito dopo un salvataggio o un'importazione nella stessa richiesta.
+
 ## 1.0.0 · 2026-12-15
 - Prima versione generica (nome di lavoro DGB Consent), nata da "Abellaires Consent" 0.4.3 (banner su misura di abellaires.com).
 - Testi, colori, font, URL legali, regole di blocco, cookie e prefisso dataLayer diventano impostazioni per sito (Impostazioni › Consensus). Nessun dato di un cliente nel codice.

@@ -3,7 +3,7 @@
  * Plugin Name:       Consensus
  * Plugin URI:        https://github.com/contrapvnctvs/consensus
  * Description:       Banner cookie leggero e ospitato sul sito (CookieConsent v3), Google Consent Mode v2, blocco degli script di terzi e registro anonimo dei consensi. Testi, colori e regole si impostano per sito; il codice si aggiorna da GitHub.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Gaetano
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CONSENSUS_VERSION', '1.0.0' );
+define( 'CONSENSUS_VERSION', '1.0.1' );
 define( 'CONSENSUS_FILE', __FILE__ );
 define( 'CONSENSUS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CONSENSUS_URL', plugin_dir_url( __FILE__ ) );
