@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.3 · 2026-12-15
+- Il pulsante per riaprire le preferenze usa i colori del sito.
+
 ## 1.0.2 · 2026-12-15
 - Sfondo sfocato sotto il banner solo se la pagina è bloccata (banner non bloccante: pagina nitida e usabile).
 
