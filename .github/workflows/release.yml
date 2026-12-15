@@ -1,10 +1,17 @@
 name: Release zip
 
-# Al push di un tag vX.Y.Z crea la release con consensus.zip allegato.
-# I siti scaricano quel file: senza allegato non vedono l'aggiornamento.
+# Al push di un tag vX.Y.Z, o quando pubblichi una release da GitHub,
+# allega consensus.zip alla release. I siti scaricano quel file:
+# senza allegato non vedono l'aggiornamento.
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -32,11 +39,15 @@ jobs:
           rsync -a --exclude '.git' --exclude '.github' --exclude 'build' --exclude '.gitignore' ./ build/consensus/
           cd build && zip -qr consensus.zip consensus
 
-      - name: Crea la release con lo zip
+      - name: Crea la release o allega lo zip
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VER="${GITHUB_REF_NAME#v}"
-          NOTES=$(awk -v v="## $VER " 'index($0,v)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md)
-          [ -n "$NOTES" ] || NOTES="Release $GITHUB_REF_NAME"
-          gh release create "$GITHUB_REF_NAME" build/consensus.zip --title "$GITHUB_REF_NAME" --notes "$NOTES"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" build/consensus.zip --clobber
+          else
+            NOTES=$(awk -v v="## $VER " 'index($0,v)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md)
+            [ -n "$NOTES" ] || NOTES="Release $GITHUB_REF_NAME"
+            gh release create "$GITHUB_REF_NAME" build/consensus.zip --title "$GITHUB_REF_NAME" --notes "$NOTES"
+          fi
