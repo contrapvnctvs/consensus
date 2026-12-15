@@ -30,6 +30,9 @@ jobs:
           echo "tag=$TAG header=$HDR const=$CST"
           test "$TAG" = "$HDR" && test "$TAG" = "$CST"
 
+      - name: Controlla che la libreria degli aggiornamenti sia completa
+        run: test -f vendor/plugin-update-checker/vendor/Parsedown.php && test -f vendor/plugin-update-checker/load-v6p0.php
+
       - name: Controllo sintassi PHP
         run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
 

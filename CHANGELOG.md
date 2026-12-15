@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4 · 2026-12-15
+- Correzione: mancava la cartella vendor/ di plugin-update-checker (Parsedown), e il controllo aggiornamenti andava in errore fatale. Da aggiornare a mano una volta caricando lo zip; dopo gli aggiornamenti arrivano da soli.
+
 ## 1.0.3 · 2026-12-15
 - Il pulsante per riaprire le preferenze usa i colori del sito.
 
