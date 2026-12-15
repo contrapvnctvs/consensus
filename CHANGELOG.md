@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2 · 2026-12-15
+- Sfondo sfocato sotto il banner solo se la pagina è bloccata (banner non bloccante: pagina nitida e usabile).
+
 ## 1.0.1 · 2026-12-15
 - Le impostazioni si rileggono subito dopo un salvataggio o un'importazione nella stessa richiesta.
 

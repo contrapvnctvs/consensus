@@ -81,7 +81,7 @@
 #cc-main .cm__footer a { text-decoration: underline; text-underline-offset: 2px; }
 #cc-main .pm__section--toggle { border-radius: 12px; }
 
-/* Sfondo sfocato con il banner aperto */
+/* Sfondo sfocato: con il banner aperto solo se la pagina è bloccata; sempre con le preferenze aperte */
 #cc-main::before {
 	content: "";
 	position: fixed;
@@ -95,7 +95,7 @@
 	visibility: hidden;
 	transition: opacity .25s ease, visibility .25s ease;
 }
-html.show--consent #cc-main::before,
+html.disable--interaction.show--consent #cc-main::before,
 html.show--preferences #cc-main::before {
 	background: oklch(20% 0.01 260 / 0.18);
 	-webkit-backdrop-filter: blur(4px);
