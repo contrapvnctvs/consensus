@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.8 · 2026-12-17
+- Riaprono le preferenze anche i link rimasti da CookieYes (classe `cky-banner-element`), per i siti migrati.
+
 ## 1.0.7 · 2026-12-17
 - Le preferenze si riaprono anche da un link con URL `#consensus-cookies` o con classe CSS `consensus-cookies`: serve per i menu di WordPress (footer), dove non si possono aggiungere attributi.
 
