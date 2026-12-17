@@ -155,7 +155,7 @@ function consensus_settings_page() {
 					Layout <select name="<?php echo esc_attr( $field( 'layout' ) ); ?>"><?php foreach ( array( 'box', 'cloud', 'bar' ) as $v ) : ?><option <?php selected( $s['layout'], $v ); ?>><?php echo esc_html( $v ); ?></option><?php endforeach; ?></select>
 					Posizione <select name="<?php echo esc_attr( $field( 'position' ) ); ?>"><?php foreach ( array( 'middle center', 'bottom center', 'bottom left', 'bottom right', 'top center', 'bottom', 'top' ) as $v ) : ?><option <?php selected( $s['position'], $v ); ?>><?php echo esc_html( $v ); ?></option><?php endforeach; ?></select>
 					<p><label><input type="checkbox" name="<?php echo esc_attr( $field( 'block_interaction' ) ); ?>" value="1" <?php checked( $s['block_interaction'] ); ?>> Pagina bloccata finché il visitatore non sceglie</label></p>
-					<p class="description">Per far cambiare la scelta, metti lo shortcode <code>[consensus_cookies]</code> nel footer (obbligatorio: non c'è altro modo per riaprire le preferenze).</p>
+					<p class="description">Per far cambiare la scelta, metti nel footer lo shortcode <code>[consensus_cookies]</code>, oppure in un menu una voce con URL <code>#consensus-cookies</code> (obbligatorio: non c'è altro modo per riaprire le preferenze).</p>
 				</td></tr>
 				<tr><th>Colori e font</th><td>
 					<?php foreach ( array( 'bg' => 'Sfondo', 'ink' => 'Testo', 'accent' => 'Pulsanti', 'on_accent' => 'Testo dei pulsanti' ) as $k => $v ) : ?>

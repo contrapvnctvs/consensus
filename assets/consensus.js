@@ -119,4 +119,13 @@
 		language: { default: cfg.lang, translations: tr }
 	});
 
+	// Link per riaprire le preferenze anche dai menu di WordPress, dove non si
+	// possono aggiungere attributi: URL "#consensus-cookies" o classe CSS
+	// "consensus-cookies" (sul link o sulla voce di menu).
+	document.addEventListener('click', function (e) {
+		var a = e.target.closest && e.target.closest('a[href$="#consensus-cookies"], a.consensus-cookies, .consensus-cookies > a');
+		if (!a) { return; }
+		e.preventDefault();
+		CookieConsent.showPreferences();
+	});
 })();

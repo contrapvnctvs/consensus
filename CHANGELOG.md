@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.7 · 2026-12-17
+- Le preferenze si riaprono anche da un link con URL `#consensus-cookies` o con classe CSS `consensus-cookies`: serve per i menu di WordPress (footer), dove non si possono aggiungere attributi.
+
 ## 1.0.6 · 2026-12-17
 - Tolto il pulsante tondo fisso in basso a sinistra per riaprire le preferenze (e la sua impostazione). Per cambiare scelta si usa il link «Cookie» nel footer: shortcode `[consensus_cookies]`, o un qualsiasi link con `data-cc="show-preferencesModal"`.
 
