@@ -24,10 +24,11 @@ Il codice è uguale per tutti i siti. Tutto ciò che è del cliente (testi, colo
 5. Metti `[consensus_cookies]` nel footer.
 
 ## Pubblicare un aggiornamento
-1. Alza la versione in `consensus.php` (intestazione `Version` e costante `CONSENSUS_VERSION`) e aggiorna `CHANGELOG.md`.
-2. Commit e push.
-3. `git tag vX.Y.Z && git push origin vX.Y.Z` (stesso numero della versione), oppure da GitHub: Releases › Draft a new release › nuovo tag `vX.Y.Z` › Publish.
-4. L'Action controlla versione e sintassi, poi crea la release con `consensus.zip`. Entro 12 ore i siti lo vedono in Bacheca › Aggiornamenti (subito con "Controlla aggiornamenti" nella riga del plugin).
+1. Alza la versione in `consensus.php` (intestazione `Version` e costante `CONSENSUS_VERSION`, uguali) e aggiorna `CHANGELOG.md`.
+2. Commit e push su `main`.
+3. L'Action vede la versione nuova, controlla versione e sintassi, crea il tag `vX.Y.Z` e la release con `consensus.zip`. Funzionano ancora anche il push di un tag o una release pubblicata a mano. Entro 12 ore i siti lo vedono in Bacheca › Aggiornamenti (subito con "Controlla aggiornamenti" nella riga del plugin).
+
+Attenzione: ogni push su `main` con una versione nuova diventa subito un aggiornamento per tutti i siti.
 
 Consiglio: aggiornamento automatico spento; prima un sito pilota, poi gli altri.
 
