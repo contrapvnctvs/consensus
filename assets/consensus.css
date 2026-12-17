@@ -54,19 +54,21 @@
    (la libreria li impila con !important sotto i 640 px). */
 #cc-main .cm .cm__btns .cm__btn-group:first-child { display: flex !important; flex-direction: row !important; gap: 10px; }
 #cc-main .cm .cm__btns .cm__btn-group:first-child .cm__btn { flex: 1 1 0 !important; margin: 0 !important; min-width: 0; padding-left: .6em; padding-right: .6em; }
+/* Rifiuta: stessa dimensione, stesso peso del testo e stessa posizione di Accetta,
+   ma colore neutro con bordo grigio sottile. */
 #cc-main .cm__btn[data-role="necessary"],
 #cc-main .pm__btn[data-role="necessary"] {
-	background: var(--consensus-bg);
+	background: color-mix(in oklch, var(--consensus-ink) 5%, var(--consensus-bg));
 	color: var(--consensus-ink);
-	border: 1px solid var(--consensus-ink);
+	border: 1px solid oklch(78% 0.005 260);
 }
 #cc-main .cm__btn[data-role="necessary"]:hover,
 #cc-main .cm__btn[data-role="necessary"]:focus-visible,
 #cc-main .pm__btn[data-role="necessary"]:hover,
 #cc-main .pm__btn[data-role="necessary"]:focus-visible {
-	background: var(--consensus-soft);
+	background: color-mix(in oklch, var(--consensus-ink) 11%, var(--consensus-bg));
 	color: var(--consensus-ink);
-	border-color: var(--consensus-ink);
+	border-color: oklch(65% 0.005 260);
 }
 /* "Scelgo io" come link */
 #cc-main .cm__btn--secondary:not([data-role="necessary"]) {

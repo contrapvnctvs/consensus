@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.5 · 2026-12-17
+- Rifiuta: stessa dimensione e stesso peso del testo di Accetta, colore neutro con bordo grigio sottile (prima era solo bordato, con il bordo del colore del testo), nel banner e nelle preferenze.
+
 ## 1.0.4 · 2026-12-15
 - Correzione: mancava la cartella vendor/ di plugin-update-checker (Parsedown), e il controllo aggiornamenti andava in errore fatale. Da aggiornare a mano una volta caricando lo zip; dopo gli aggiornamenti arrivano da soli.
 
