@@ -30,7 +30,6 @@ function consensus_text_keys() {
 		'mktD'    => 'Pubblicità · descrizione',
 		'moreT'   => 'Altre informazioni · titolo',
 		'moreD'   => 'Altre informazioni · testo',
-		'reopen'  => 'Pulsante per riaprire (etichetta)',
 		'link'    => 'Testo del link nel footer (shortcode)',
 	);
 }
@@ -58,7 +57,6 @@ function consensus_default_texts() {
 			'mktD'    => 'Servono a misurare e personalizzare gli annunci (Google Ads, Meta).',
 			'moreT'   => 'Altre informazioni',
 			'moreD'   => 'Tutti i dettagli nella <a href="{cookies_url}">cookie policy</a> e nella <a href="{privacy_url}">privacy policy</a>.',
-			'reopen'  => 'Cookie: cambia la tua scelta',
 			'link'    => 'Cookie',
 		),
 		'en' => array(
@@ -82,7 +80,6 @@ function consensus_default_texts() {
 			'mktD'    => 'They are used to measure and personalise ads (Google Ads, Meta).',
 			'moreT'   => 'More information',
 			'moreD'   => 'All the details in our <a href="{cookies_url}">cookie policy</a> and <a href="{privacy_url}">privacy policy</a>.',
-			'reopen'  => 'Cookies: change your choice',
 			'link'    => 'Cookies',
 		),
 		'es' => array(
@@ -106,7 +103,6 @@ function consensus_default_texts() {
 			'mktD'    => 'Sirven para medir y personalizar los anuncios (Google Ads, Meta).',
 			'moreT'   => 'Más información',
 			'moreD'   => 'Todos los detalles en la <a href="{cookies_url}">política de cookies</a> y en la <a href="{privacy_url}">política de privacidad</a>.',
-			'reopen'  => 'Cookies: cambia tu elección',
 			'link'    => 'Cookies',
 		),
 		'ca' => array(
@@ -130,7 +126,6 @@ function consensus_default_texts() {
 			'mktD'    => 'Serveixen per mesurar i personalitzar els anuncis (Google Ads, Meta).',
 			'moreT'   => 'Més informació',
 			'moreD'   => 'Tots els detalls a la <a href="{cookies_url}">política de galetes</a> i a la <a href="{privacy_url}">política de privacitat</a>.',
-			'reopen'  => 'Galetes: canvia la teva tria',
 			'link'    => 'Galetes',
 		),
 		'fr' => array(
@@ -154,7 +149,6 @@ function consensus_default_texts() {
 			'mktD'    => 'Ils servent à mesurer et personnaliser les annonces (Google Ads, Meta).',
 			'moreT'   => 'En savoir plus',
 			'moreD'   => 'Tous les détails dans la <a href="{cookies_url}">politique de cookies</a> et la <a href="{privacy_url}">politique de confidentialité</a>.',
-			'reopen'  => 'Cookies : modifier votre choix',
 			'link'    => 'Cookies',
 		),
 		'pt' => array(
@@ -178,7 +172,6 @@ function consensus_default_texts() {
 			'mktD'    => 'Servem para medir e personalizar os anúncios (Google Ads, Meta).',
 			'moreT'   => 'Mais informações',
 			'moreD'   => 'Todos os detalhes na <a href="{cookies_url}">política de cookies</a> e na <a href="{privacy_url}">política de privacidade</a>.',
-			'reopen'  => 'Cookies: alterar a sua escolha',
 			'link'    => 'Cookies',
 		),
 	);

@@ -50,7 +50,6 @@ function consensus_head() {
 		'layout'           => $s['layout'],
 		'position'         => $s['position'],
 		'blockInteraction' => (bool) $s['block_interaction'],
-		'showReopen'       => (bool) $s['show_reopen'],
 		'autoClear'        => $ac,
 		'logUrl'           => esc_url_raw( rest_url( 'consensus/v1/log' ) ),
 		'texts'            => consensus_texts( $lang ),
@@ -72,7 +71,7 @@ window.consensusConfig=<?php echo wp_json_encode( $cfg, JSON_UNESCAPED_UNICODE |
 </script>
 <link rel="stylesheet" id="consensus-lib-css" href="<?php echo esc_url( CONSENSUS_URL . 'assets/cookieconsent.css?ver=' . CONSENSUS_CC_VERSION ); ?>" data-no-optimize="1">
 <link rel="stylesheet" id="consensus-css" href="<?php echo esc_url( CONSENSUS_URL . 'assets/consensus.css?ver=' . CONSENSUS_VERSION ); ?>" data-no-optimize="1">
-<style id="consensus-site-css">#cc-main,#consensus-reopen{<?php echo $vars; // phpcs:ignore WordPress.Security.EscapeOutput -- valori ripuliti in consensus_sanitize_settings ?>}
+<style id="consensus-site-css">#cc-main{<?php echo $vars; // phpcs:ignore WordPress.Security.EscapeOutput -- valori ripuliti in consensus_sanitize_settings ?>}
 <?php echo $s['custom_css']; // phpcs:ignore WordPress.Security.EscapeOutput -- ripulito in consensus_sanitize_settings ?></style>
 <script src="<?php echo esc_url( CONSENSUS_URL . 'assets/cookieconsent.umd.js?ver=' . CONSENSUS_CC_VERSION ); ?>" data-no-optimize="1" data-no-defer="1" data-cfasync="false"></script>
 <script src="<?php echo esc_url( CONSENSUS_URL . 'assets/consensus.js?ver=' . CONSENSUS_VERSION ); ?>" data-no-optimize="1" data-no-defer="1" data-cfasync="false" defer></script>

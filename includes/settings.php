@@ -32,7 +32,6 @@ function consensus_defaults() {
 		'layout'            => 'box',            // box | cloud | bar
 		'position'          => 'middle center',
 		'block_interaction' => true,
-		'show_reopen'       => false,
 		'colors'            => array(
 			'bg'     => 'oklch(99% 0.003 260)',
 			'ink'    => 'oklch(22% 0.01 260)',
@@ -118,7 +117,6 @@ function consensus_sanitize_settings( $in ) {
 	$out['layout']            = in_array( $in['layout'] ?? '', array( 'box', 'cloud', 'bar' ), true ) ? $in['layout'] : $d['layout'];
 	$out['position']          = preg_match( '/^(top|middle|bottom)( (left|center|right))?$/', (string) ( $in['position'] ?? '' ) ) ? $in['position'] : $d['position'];
 	$out['block_interaction'] = ! empty( $in['block_interaction'] );
-	$out['show_reopen']       = ! empty( $in['show_reopen'] );
 	$out['remove_cookieyes']  = ! empty( $in['remove_cookieyes'] );
 	$out['strip_fb_noscript'] = ! empty( $in['strip_fb_noscript'] );
 

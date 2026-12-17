@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.6 · 2026-12-17
+- Tolto il pulsante tondo fisso in basso a sinistra per riaprire le preferenze (e la sua impostazione). Per cambiare scelta si usa il link «Cookie» nel footer: shortcode `[consensus_cookies]`, o un qualsiasi link con `data-cc="show-preferencesModal"`.
+
 ## 1.0.5 · 2026-12-17
 - Rifiuta: stessa dimensione e stesso peso del testo di Accetta, colore neutro con bordo grigio sottile (prima era solo bordato, con il bordo del colore del testo), nel banner e nelle preferenze.
 

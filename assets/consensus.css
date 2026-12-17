@@ -109,22 +109,9 @@ html.show--preferences #cc-main::before {
 html.disable--interaction #cc-main .cm-wrapper::before { background: transparent; }
 html.disable--interaction.show--consent #cc-main::before { pointer-events: auto; }
 
-/* Pulsante per riaprire (facoltativo) */
-#consensus-reopen {
-	position: fixed; left: 16px; bottom: 16px; z-index: 9998;
-	width: 46px; height: 46px; border-radius: 50%;
-	display: flex; align-items: center; justify-content: center;
-	padding: 0; cursor: pointer;
-	background: var(--consensus-accent, oklch(55% 0.15 255)); color: var(--consensus-on-accent, oklch(99% 0 0));
-	border: 2px solid oklch(100% 0 0);
-	box-shadow: 0 3px 10px oklch(20% 0.02 260 / 0.3);
-	transition: transform .15s ease;
-}
-#consensus-reopen:hover, #consensus-reopen:focus-visible { transform: scale(1.08) rotate(-8deg); outline: none; }
-
 @media (max-width: 640px) { #cc-main .cm__title { font-size: 1.25em; } }
 @media (prefers-reduced-motion: reduce) {
-	#cc-main .cm__btn, #cc-main .pm__btn, #consensus-reopen, #cc-main::before { transition: none; }
-	#cc-main .cm__btn:hover, #cc-main .pm__btn:hover, #consensus-reopen:hover { transform: none; }
+	#cc-main .cm__btn, #cc-main .pm__btn, #cc-main::before { transition: none; }
+	#cc-main .cm__btn:hover, #cc-main .pm__btn:hover { transform: none; }
 }
-@media print { #consensus-reopen, #cc-main::before { display: none; } }
+@media print { #cc-main::before { display: none; } }

@@ -119,19 +119,4 @@
 		language: { default: cfg.lang, translations: tr }
 	});
 
-	// Pulsante fisso per riaprire le preferenze (facoltativo).
-	function addReopen() {
-		if (document.getElementById('consensus-reopen')) { return; }
-		var b = document.createElement('button');
-		b.id = 'consensus-reopen';
-		b.type = 'button';
-		b.setAttribute('aria-label', t.reopen);
-		b.title = t.reopen;
-		b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3-3 3 3 0 0 1-3-3 3 3 0 0 1-3-3z"/><circle cx="8.5" cy="10.5" r=".6" fill="currentColor"/><circle cx="12" cy="15.5" r=".6" fill="currentColor"/><circle cx="16" cy="13" r=".6" fill="currentColor"/></svg>';
-		b.addEventListener('click', function () { CookieConsent.showPreferences(); });
-		document.body.appendChild(b);
-	}
-	if (cfg.showReopen) {
-		if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', addReopen); } else { addReopen(); }
-	}
 })();
