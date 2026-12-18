@@ -224,7 +224,7 @@ function consensus_settings_page() {
 					<tr><th>Chi vede le statistiche</th><td><input type="text" class="regular-text code" name="<?php echo esc_attr( $field( 'stats_cap' ) ); ?>" value="<?php echo esc_attr( $s['stats_cap'] ); ?>">
 						<p class="description">Capability WordPress, es. <code>manage_options</code> o <code>manage_woocommerce</code> per i gestori del negozio.</p></td></tr>
 					<tr><th>Note sui cambi del banner</th><td><textarea class="code" rows="3" name="<?php echo esc_attr( $field( 'notes' ) ); ?>" placeholder="2027-01-15 | Nuovo titolo"><?php echo esc_textarea( $s['notes'] ); ?></textarea>
-						<p class="description">AAAA-MM-GG | testo. Compaiono nelle statistiche e diventano filtri rapidi "prima/dopo".</p></td></tr>
+						<p class="description">AAAA-MM-GG | testo. Per i cambi fatti fuori da qui (tema, pagine, campagne). Aggiornamenti del plugin e impostazioni salvate entrano da soli nella linea del tempo delle statistiche.</p></td></tr>
 				</table>
 			</details>
 

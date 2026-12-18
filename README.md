@@ -11,7 +11,7 @@ Il codice è uguale per tutti i siti. Tutto ciò che è del cliente (testi, colo
 - Pulsanti Accetta e Rifiuta con lo stesso peso, anche su smartphone; preferenze per categoria (necessari, statistiche, pubblicità).
 - Blocca fino al consenso gli script registrati con `wp_enqueue_script` (per handle) e quelli scritti a mano nell'HTML (per espressione regolare).
 - Evento dataLayer `{prefisso}_update` con `{prefisso}_analytics` e `{prefisso}_marketing`.
-- Registro anonimo (niente IP): scelta, categorie, revisione, lingua, tipo di dispositivo, pagina. Statistiche in **Strumenti** e widget in bacheca.
+- Registro anonimo (niente IP): scelta, categorie, revisione, lingua, tipo di dispositivo, pagina. Statistiche in **Strumenti** e widget in bacheca, con grafico dell'andamento, linea del tempo delle modifiche (registrata da sola) e confronto prima/dopo una modifica.
 - Modalità off / test (solo amministratori) / live.
 - Caricamento facoltativo di Google Tag Manager (campo GTM nelle impostazioni avanzate).
 - Shortcode `[consensus_cookies]` per il link "Cookie" nel footer.

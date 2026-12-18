@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 · 2026-12-18
+- Statistiche: **linea del tempo delle modifiche**. Si registrano da sole gli aggiornamenti del plugin che cambiano il banner e i salvataggi delle impostazioni che toccano il banner (testi, colori, layout, modalità, lingue, link, font, CSS, revisione); più salvataggi entro 30 minuti diventano una sola voce. Si aggiungono le note scritte a mano. Le voci automatiche si possono nascondere.
+- Statistiche: **grafico dell'andamento** (per giorno, per settimana oltre i 3 mesi) con le modifiche come linee tratteggiate cliccabili.
+- Statistiche: **confronto prima/dopo** una modifica: stessa durata prima e dopo (7, 14 o 28 giorni, o i giorni passati finora), all'ora esatta, con i filtri di dispositivo e lingua, margine di errore, verdetto e avviso se nelle finestre cadono altre modifiche.
+- Widget in bacheca: ultima modifica con link al confronto.
+- Al primo avvio della 1.1.0 si ricostruisce la 1.0.9 (Accetta a destra, 18/12/2026, ora approssimata) sui siti che registravano consensi da prima.
+
 ## 1.0.9 · 2026-12-18
 - Accetta a destra e Rifiuta a sinistra, nel banner e nelle preferenze (su smartphone, nelle preferenze, i pulsanti restano impilati). Cambia solo l'ordine visivo: per la tastiera e i lettori di schermo l'ordine resta lo stesso.
 

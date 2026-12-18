@@ -82,8 +82,9 @@ function consensus_t( $key ) {
 				'details' => 'See details by date, device and language →',
 			),
 		);
-		$l = strtolower( substr( (string) ( function_exists( 'get_user_locale' ) ? get_user_locale() : get_locale() ), 0, 2 ) );
-		$t = isset( $all[ $l ] ) ? $all[ $l ] : $all['en'];
+		$l     = consensus_admin_lang();
+		$extra = consensus_timeline_strings();
+		$t     = ( isset( $all[ $l ] ) ? $all[ $l ] : $all['en'] ) + ( isset( $extra[ $l ] ) ? $extra[ $l ] : $extra['en'] );
 	}
 	return isset( $t[ $key ] ) ? $t[ $key ] : $key;
 }
@@ -145,6 +146,14 @@ function consensus_margin( $x, $n ) {
 
 /** Prima scelta di ogni visitatore tra due date locali (Y-m-d). */
 function consensus_first_rows( $from, $to ) {
+	return consensus_first_rows_ts(
+		( new DateTime( $from . ' 00:00:00', wp_timezone() ) )->getTimestamp(),
+		( new DateTime( $to . ' 23:59:59', wp_timezone() ) )->getTimestamp()
+	);
+}
+
+/** Prima scelta di ogni visitatore tra due istanti unix (estremi inclusi). */
+function consensus_first_rows_ts( $from_ts, $to_ts ) {
 	global $wpdb;
 	$t    = consensus_table();
 	$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -152,13 +161,14 @@ function consensus_first_rows( $from, $to ) {
 			"SELECT l.action, l.categories, l.lang, l.device, l.created_at FROM {$t} l
 			 JOIN ( SELECT MIN(id) AS mid FROM {$t} GROUP BY consent_id ) f ON f.mid = l.id
 			 WHERE l.created_at BETWEEN %s AND %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			get_gmt_from_date( $from . ' 00:00:00' ),
-			get_gmt_from_date( $to . ' 23:59:59' )
+			gmdate( 'Y-m-d H:i:s', (int) $from_ts ),
+			gmdate( 'Y-m-d H:i:s', (int) $to_ts )
 		)
 	);
 	foreach ( (array) $rows as $r ) {
 		$r->dev = '' === $r->device ? 'unknown' : $r->device;
-		$r->day = get_date_from_gmt( $r->created_at, 'Y-m-d' );
+		$r->ts  = strtotime( $r->created_at . ' UTC' );
+		$r->day = wp_date( 'Y-m-d', $r->ts );
 	}
 	return (array) $rows;
 }
@@ -218,7 +228,15 @@ function consensus_stats_page() {
 	$preset = function ( $f, $tt ) use ( $base, $keep ) {
 		return esc_url( add_query_arg( array_filter( array_merge( $keep, array( 'from' => $f, 'to' => $tt ) ) ), $base ) );
 	};
-	$notes  = consensus_notes();
+	$events = consensus_timeline();
+	$notes  = array();
+	foreach ( array_slice( $events, -3 ) as $e ) {
+		$notes[ wp_date( 'Y-m-d', $e['ts'] ) ] = $e['text'];
+	}
+	$marked = array();
+	foreach ( $events as $e ) {
+		$marked[ wp_date( 'Y-m-d', $e['ts'] ) ] = true;
+	}
 	$d7     = ( clone $now )->modify( '-6 days' )->format( 'Y-m-d' );
 	$d30    = ( clone $now )->modify( '-29 days' )->format( 'Y-m-d' );
 	$fmt    = function ( $d ) {
@@ -284,6 +302,12 @@ function consensus_stats_page() {
 			<div class="note"><?php echo esc_html( consensus_t( 'few' ) ); ?></div>
 		<?php endif; ?>
 
+		<h2><?php echo esc_html( consensus_t( 'trend' ) ); ?></h2>
+		<?php consensus_stats_chart( $sel, $from, $to, $events, $base, $keep ); ?>
+
+		<h2 id="consensus-compare"><?php echo esc_html( consensus_t( 'compare' ) ); ?></h2>
+		<?php consensus_stats_compare( $events, $dev, $lang, $match_dev, $match_lang, $from, $to ); ?>
+
 		<div class="grid">
 			<div>
 				<h2><?php echo esc_html( consensus_t( 'by_dev' ) ); ?></h2>
@@ -301,19 +325,13 @@ function consensus_stats_page() {
 		<?php
 		$day_labels = array();
 		foreach ( array_keys( $by_day ) as $d ) {
-			$day_labels[ $d ] = date_i18n( 'D j/m/Y', strtotime( $d . ' 12:00:00' ) ) . ( isset( $notes[ $d ] ) ? ' ●' : '' );
+			$day_labels[ $d ] = date_i18n( 'D j/m/Y', strtotime( $d . ' 12:00:00' ) ) . ( isset( $marked[ $d ] ) ? ' ●' : '' );
 		}
 		consensus_stats_table( $by_day, $day_labels );
 		?>
 
-		<?php if ( $notes ) : ?>
-			<h2><?php echo esc_html( consensus_t( 'changes' ) ); ?></h2>
-			<ul>
-				<?php foreach ( $notes as $d => $txt ) : ?>
-					<li><strong><?php echo esc_html( $fmt( $d ) ); ?></strong> ● <?php echo esc_html( $txt ); ?></li>
-				<?php endforeach; ?>
-			</ul>
-		<?php endif; ?>
+		<h2 id="consensus-timeline"><?php echo esc_html( consensus_t( 'timeline' ) ); ?></h2>
+		<?php consensus_stats_timeline( $events, $base, $keep, $from, $to ); ?>
 	</div>
 	<?php
 }
@@ -348,6 +366,281 @@ function consensus_stats_table( $groups, $labels ) {
 		);
 	}
 	echo '</tbody></table>';
+}
+
+/** Link alla pagina statistiche con i filtri correnti e altri parametri. */
+function consensus_stats_url( $base, $args ) {
+	return add_query_arg( array_filter( $args, function ( $v ) { return '' !== $v && null !== $v; } ), $base );
+}
+
+/* Grafico: % "accetta tutto" per giorno (o settimana), decisioni in grigio, modifiche tratteggiate. */
+function consensus_stats_chart( $rows, $from, $to, $events, $base, $keep ) {
+	$tz      = wp_timezone();
+	$start   = ( new DateTime( $from . ' 00:00:00', $tz ) )->getTimestamp();
+	$end     = ( new DateTime( $to . ' 00:00:00', $tz ) )->modify( '+1 day' )->getTimestamp();
+	$weekly  = ( $end - $start ) / DAY_IN_SECONDS > 92;
+	$buckets = array();
+	$d       = new DateTime( $from . ' 00:00:00', $tz );
+	if ( $weekly ) {
+		$d->modify( 'monday this week' );
+	}
+	while ( $d->getTimestamp() < $end ) {
+		$s0 = $d->getTimestamp();
+		$d->modify( $weekly ? '+7 days' : '+1 day' );
+		$buckets[] = array( 's' => max( $s0, $start ), 'e' => min( $d->getTimestamp(), $end ), 'rows' => array() );
+	}
+	$starts = wp_list_pluck( $buckets, 's' );
+	foreach ( $rows as $r ) {
+		// Ricerca binaria del periodo che contiene la decisione.
+		$lo = 0;
+		$hi = count( $starts ) - 1;
+		while ( $lo < $hi ) {
+			$mid = (int) ceil( ( $lo + $hi ) / 2 );
+			if ( $starts[ $mid ] <= $r->ts ) {
+				$lo = $mid;
+			} else {
+				$hi = $mid - 1;
+			}
+		}
+		if ( $r->ts >= $buckets[ $lo ]['s'] && $r->ts < $buckets[ $lo ]['e'] ) {
+			$buckets[ $lo ]['rows'][] = $r;
+		}
+	}
+	if ( ! $rows ) {
+		echo '<p>' . esc_html( consensus_t( 'none' ) ) . '</p>';
+	}
+	$W    = 1000;
+	$H    = 250;
+	$L    = 44;
+	$R    = 14;
+	$T    = 26;
+	$B    = 30;
+	$pw   = $W - $L - $R;
+	$ph   = $H - $T - $B;
+	$x    = function ( $ts ) use ( $start, $end, $L, $pw ) { return round( $L + ( $ts - $start ) / max( 1, $end - $start ) * $pw, 1 ); };
+	$y    = function ( $p ) use ( $T, $ph ) { return round( $T + ( 1 - $p / 100 ) * $ph, 1 ); };
+	$maxn = 1;
+	foreach ( $buckets as $b ) {
+		$maxn = max( $maxn, count( $b['rows'] ) );
+	}
+	$svg = '';
+	foreach ( array( 0, 25, 50, 75, 100 ) as $g ) {
+		$svg .= sprintf( '<line x1="%s" x2="%s" y1="%s" y2="%s" class="g"/><text x="%s" y="%s" class="ax" text-anchor="end">%s%%</text>', $L, $W - $R, $y( $g ), $y( $g ), $L - 6, $y( $g ) + 4, $g );
+	}
+	$pts  = array();
+	$dots = '';
+	$step = max( 1, (int) ceil( count( $buckets ) / 8 ) );
+	foreach ( $buckets as $i => $b ) {
+		$n  = count( $b['rows'] );
+		$x0 = $x( $b['s'] );
+		$x1 = $x( $b['e'] );
+		$cx = round( ( $x0 + $x1 ) / 2, 1 );
+		if ( $n ) {
+			$a  = consensus_agg( $b['rows'] );
+			$p  = consensus_pct( $a['all'], $n );
+			$bh = round( $n / $maxn * $ph * 0.35, 1 );
+			$svg   .= sprintf( '<rect x="%s" y="%s" width="%s" height="%s" class="b"/>', round( $x0 + ( $x1 - $x0 ) * 0.15, 1 ), $T + $ph - $bh, max( 1, round( ( $x1 - $x0 ) * 0.7, 1 ) ), $bh );
+			$pts[]  = $cx . ',' . $y( $p );
+			$dots  .= sprintf(
+				'<circle cx="%s" cy="%s" r="3.5" class="d" fill-opacity="%s"><title>%s: %s %% · %s %s</title></circle>',
+				$cx,
+				$y( $p ),
+				round( 0.35 + 0.65 * min( 1, $n / max( 1, $maxn * 0.5 ) ), 2 ),
+				esc_attr( wp_date( $weekly ? 'j/m/Y' : 'D j/m/Y', $b['s'] ) ),
+				esc_attr( $p ),
+				esc_attr( number_format_i18n( $n ) ),
+				esc_attr( strtolower( consensus_t( 'decisions' ) ) )
+			);
+		}
+		if ( 0 === $i % $step ) {
+			$svg .= sprintf( '<text x="%s" y="%s" class="ax" text-anchor="middle">%s</text>', $cx, $H - 8, esc_html( wp_date( 'j/m', $b['s'] ) ) );
+		}
+	}
+	if ( $pts ) {
+		$svg .= '<polyline points="' . esc_attr( implode( ' ', $pts ) ) . '" class="l"/>' . $dots;
+	}
+	foreach ( $events as $k => $e ) {
+		if ( $e['ts'] < $start || $e['ts'] >= $end ) {
+			continue;
+		}
+		$ex   = $x( $e['ts'] );
+		$href = consensus_stats_url( $base, $keep + array( 'from' => $from, 'to' => $to, 'cmp' => $e['id'] ) ) . '#consensus-compare';
+		$svg .= sprintf(
+			'<a href="%s"><title>%s · %s</title><line x1="%s" x2="%s" y1="%s" y2="%s" class="e"/><circle cx="%s" cy="12" r="10" class="ec"/><text x="%s" y="16" class="et" text-anchor="middle">%s</text></a>',
+			esc_url( $href ),
+			esc_attr( wp_date( 'j/m/Y H:i', $e['ts'] ) ),
+			esc_attr( $e['text'] ),
+			$ex, $ex, 22, $T + $ph,
+			$ex, $ex,
+			$k + 1
+		);
+	}
+	?>
+	<style>
+		.consensus-cs .chart{background:oklch(100% 0 0);border:1px solid oklch(90% 0.005 260);border-radius:12px;padding:10px 10px 4px;max-width:1100px}
+		.consensus-cs .chart svg{width:100%;height:auto;display:block;overflow:visible}
+		.consensus-cs .chart .g{stroke:oklch(93% 0.005 260)}
+		.consensus-cs .chart .ax{font-size:11px;fill:oklch(50% 0.012 267)}
+		.consensus-cs .chart .b{fill:oklch(91% 0.008 260)}
+		.consensus-cs .chart .l{fill:none;stroke:oklch(55% 0.15 255);stroke-width:2;stroke-linejoin:round}
+		.consensus-cs .chart .d{fill:oklch(55% 0.15 255)}
+		.consensus-cs .chart .e{stroke:oklch(60% 0.16 35);stroke-width:1.5;stroke-dasharray:5 4}
+		.consensus-cs .chart .ec{fill:oklch(60% 0.16 35)}
+		.consensus-cs .chart .et{font-size:11px;font-weight:700;fill:oklch(99% 0 0)}
+		.consensus-cs .chart a:hover .e{stroke-width:3}
+		.consensus-cs .hint{color:oklch(50% 0.012 267);margin:6px 2px 0}
+	</style>
+	<div class="chart">
+		<svg viewBox="0 0 <?php echo (int) $W; ?> <?php echo (int) $H; ?>" role="img" aria-label="<?php echo esc_attr( consensus_t( 'trend' ) ); ?>"><?php echo $svg; // phpcs:ignore WordPress.Security.EscapeOutput -- costruito ed escapato sopra ?></svg>
+	</div>
+	<p class="hint"><?php echo esc_html( sprintf( consensus_t( 'chart_hint' ), consensus_t( $weekly ? 'weekly' : 'daily' ) ) ); ?></p>
+	<?php
+}
+
+/** Durata leggibile: giorni (con un decimale) o ore. */
+function consensus_duration( $sec ) {
+	if ( $sec >= DAY_IN_SECONDS ) {
+		$d = round( $sec / DAY_IN_SECONDS, 1 );
+		return sprintf( consensus_t( 'ndays' ), number_format_i18n( $d, floor( $d ) == $d ? 0 : 1 ) ); // phpcs:ignore Universal.Operators.StrictComparisons
+	}
+	return sprintf( consensus_t( 'hours' ), number_format_i18n( max( 1, round( $sec / HOUR_IN_SECONDS ) ) ) );
+}
+
+/* Confronto: stessa durata prima e dopo una modifica, all'ora esatta, con i filtri della pagina. */
+function consensus_stats_compare( $events, $dev, $lang, $match_dev, $match_lang, $from, $to ) {
+	if ( ! $events ) {
+		echo '<p>' . esc_html( consensus_t( 'no_events' ) ) . '</p>';
+		return;
+	}
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	$ids = wp_list_pluck( $events, 'id' );
+	$cmp = isset( $_GET['cmp'] ) && in_array( $_GET['cmp'], $ids, true ) ? sanitize_key( $_GET['cmp'] ) : end( $ids );
+	$win = isset( $_GET['win'] ) && in_array( (int) $_GET['win'], array( 7, 14, 28 ), true ) ? (int) $_GET['win'] : 14;
+	// phpcs:enable
+	$idx = array_search( $cmp, $ids, true );
+	$ev  = $events[ $idx ];
+	?>
+	<form class="f" method="get" action="<?php echo esc_url( admin_url( 'tools.php' ) ); ?>#consensus-compare">
+		<input type="hidden" name="page" value="consensus-stats">
+		<?php foreach ( array( 'from' => $from, 'to' => $to, 'device' => $dev, 'lang' => $lang ) as $k => $v ) : ?>
+			<?php if ( '' !== $v ) : ?><input type="hidden" name="<?php echo esc_attr( $k ); ?>" value="<?php echo esc_attr( $v ); ?>"><?php endif; ?>
+		<?php endforeach; ?>
+		<label><?php echo esc_html( consensus_t( 'change' ) ); ?>
+			<select name="cmp">
+				<?php foreach ( array_reverse( $events, true ) as $k => $e ) : ?>
+					<option value="<?php echo esc_attr( $e['id'] ); ?>" <?php selected( $cmp, $e['id'] ); ?>><?php echo esc_html( ( $k + 1 ) . '. ' . wp_date( 'j/m/Y', $e['ts'] ) . ' · ' . wp_html_excerpt( $e['text'], 80, '…' ) ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</label>
+		<label><?php echo esc_html( consensus_t( 'window' ) ); ?>
+			<select name="win">
+				<?php foreach ( array( 7, 14, 28 ) as $w ) : ?>
+					<option value="<?php echo (int) $w; ?>" <?php selected( $win, $w ); ?>><?php echo esc_html( sprintf( consensus_t( 'ndays' ), $w ) ); ?></option>
+				<?php endforeach; ?>
+			</select>
+		</label>
+		<?php submit_button( consensus_t( 'go' ), 'secondary', '', false ); ?>
+	</form>
+	<?php
+	$t   = $ev['ts'];
+	$len = min( $win * DAY_IN_SECONDS, time() - $t );
+	if ( $len < HOUR_IN_SECONDS ) {
+		echo '<p>' . esc_html( consensus_t( 'future' ) ) . '</p>';
+		return;
+	}
+	$keep   = function ( $rows ) use ( $match_dev, $match_lang ) {
+		return array_filter( $rows, function ( $r ) use ( $match_dev, $match_lang ) { return $match_dev( $r ) && $match_lang( $r ); } );
+	};
+	$before = consensus_agg( $keep( consensus_first_rows_ts( $t - $len, $t - 1 ) ) );
+	$after  = consensus_agg( $keep( consensus_first_rows_ts( $t, $t + $len ) ) );
+	$dur    = consensus_duration( $len );
+	$others = array();
+	foreach ( $events as $k => $e ) {
+		if ( $e['id'] !== $cmp && $e['ts'] >= $t - $len && $e['ts'] <= $t + $len ) {
+			$others[] = ( $k + 1 ) . '. ' . wp_date( 'j/m', $e['ts'] ) . ' ' . wp_html_excerpt( $e['text'], 60, '…' );
+		}
+	}
+	?>
+	<p><strong><?php echo esc_html( ( $idx + 1 ) . '. ' . wp_date( 'j/m/Y H:i', $t ) . ( $ev['approx'] ? ' (' . consensus_t( 'approx' ) . ')' : '' ) . ' · ' . $ev['text'] ); ?></strong></p>
+	<p><?php echo esc_html( $len < $win * DAY_IN_SECONDS ? sprintf( consensus_t( 'partial' ), $dur ) : sprintf( consensus_t( 'equal' ), $dur ) ); ?></p>
+	<?php if ( $others ) : ?>
+		<div class="note"><?php echo esc_html( sprintf( consensus_t( 'overlap' ), implode( '; ', $others ) ) ); ?></div>
+	<?php endif; ?>
+	<?php
+	if ( ! $before['n'] || ! $after['n'] ) {
+		echo '<p>' . esc_html( consensus_t( 'nodata_cmp' ) ) . '</p>';
+		return;
+	}
+	$pb   = consensus_pct( $before['all'], $before['n'] );
+	$pa   = consensus_pct( $after['all'], $after['n'] );
+	$diff = round( $pa - $pb, 1 );
+	$marg = round( sqrt( pow( consensus_margin( $before['all'], $before['n'] ), 2 ) + pow( consensus_margin( $after['all'], $after['n'] ), 2 ) ), 1 );
+	$sig  = abs( $diff ) >= $marg && $marg > 0;
+	$rows = array(
+		'rej' => 'rej',
+		'cus' => 'cus',
+		'ana' => 'ana',
+		'mkt' => 'mkt',
+	);
+	$sign = function ( $v ) { return ( $v > 0 ? '+' : '' ) . number_format_i18n( $v, 1 ); };
+	?>
+	<table class="widefat striped cmp" style="max-width:760px">
+		<thead><tr><th></th><th><?php echo esc_html( consensus_t( 'before_c' ) ); ?></th><th><?php echo esc_html( consensus_t( 'after_c' ) ); ?></th><th><?php echo esc_html( consensus_t( 'diff' ) ); ?></th></tr></thead>
+		<tbody>
+			<tr><th><?php echo esc_html( consensus_t( 'decisions' ) ); ?></th><td><?php echo esc_html( number_format_i18n( $before['n'] ) ); ?></td><td><?php echo esc_html( number_format_i18n( $after['n'] ) ); ?></td><td></td></tr>
+			<tr>
+				<th><?php echo esc_html( consensus_t( 'rate' ) ); ?></th>
+				<td><strong><?php echo esc_html( $pb ); ?> %</strong> <span class="mg">± <?php echo esc_html( consensus_margin( $before['all'], $before['n'] ) ); ?></span></td>
+				<td><strong><?php echo esc_html( $pa ); ?> %</strong> <span class="mg">± <?php echo esc_html( consensus_margin( $after['all'], $after['n'] ) ); ?></span></td>
+				<td><strong class="<?php echo $sig ? ( $diff > 0 ? 'up' : 'down' ) : ''; ?>"><?php echo esc_html( $sign( $diff ) . ' ' . consensus_t( 'points' ) ); ?></strong></td>
+			</tr>
+			<?php foreach ( $rows as $k ) : $vb = consensus_pct( $before[ $k ], $before['n'] ); $va = consensus_pct( $after[ $k ], $after['n'] ); ?>
+				<tr><th><?php echo esc_html( consensus_t( $k ) ); ?></th><td><?php echo esc_html( $vb ); ?> %</td><td><?php echo esc_html( $va ); ?> %</td><td><?php echo esc_html( $sign( round( $va - $vb, 1 ) ) ); ?></td></tr>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
+	<div class="note verdict"><?php echo esc_html( sprintf( $sig ? consensus_t( $diff > 0 ? 'v_up' : 'v_down' ) : consensus_t( 'v_noise' ), $marg ) ); ?></div>
+	<style>
+		.consensus-cs .cmp .mg{color:oklch(55% 0.01 260)}
+		.consensus-cs .up{color:oklch(48% 0.13 150)}
+		.consensus-cs .down{color:oklch(52% 0.17 28)}
+		.consensus-cs .verdict{max-width:736px}
+	</style>
+	<?php
+}
+
+/* Linea del tempo: dalla più recente, numerata come nel grafico. */
+function consensus_stats_timeline( $events, $base, $keep, $from, $to ) {
+	if ( ! $events ) {
+		echo '<p>' . esc_html( consensus_t( 'no_events' ) ) . '</p>';
+		return;
+	}
+	?>
+	<style>
+		.consensus-cs .tl{list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:2px solid oklch(88% 0.01 260);max-width:900px}
+		.consensus-cs .tl li{position:relative;margin:0 0 14px;padding-left:22px}
+		.consensus-cs .tl .num{position:absolute;left:-26px;top:-1px;width:22px;height:22px;border-radius:50%;background:oklch(60% 0.16 35);color:oklch(99% 0 0);font-size:11px;font-weight:700;display:grid;place-items:center}
+		.consensus-cs .tl .when{font-weight:600}
+		.consensus-cs .tl .tag{display:inline-block;margin:0 6px;padding:1px 8px;border-radius:999px;font-size:11px;background:oklch(95% 0.01 260);color:oklch(40% 0.012 267)}
+		.consensus-cs .tl .act{margin-left:8px}
+		.consensus-cs .tl .muted{color:oklch(55% 0.01 260)}
+	</style>
+	<ul class="tl">
+		<?php foreach ( array_reverse( $events, true ) as $k => $e ) : ?>
+			<li>
+				<span class="num"><?php echo (int) ( $k + 1 ); ?></span>
+				<span class="when"><?php echo esc_html( wp_date( 'note' === $e['type'] ? 'j/m/Y' : 'j/m/Y H:i', $e['ts'] ) ); ?></span>
+				<?php if ( $e['approx'] ) : ?><span class="muted">(<?php echo esc_html( consensus_t( 'approx' ) ); ?>)</span><?php endif; ?>
+				<span class="tag"><?php echo esc_html( consensus_t( 't_' . $e['type'] ) ); ?></span>
+				<?php echo esc_html( $e['text'] ); ?>
+				<a class="act" href="<?php echo esc_url( consensus_stats_url( $base, $keep + array( 'from' => $from, 'to' => $to, 'cmp' => $e['id'] ) ) . '#consensus-compare' ); ?>"><?php echo esc_html( consensus_t( 'go' ) ); ?></a>
+				<?php if ( $e['auto'] && current_user_can( 'manage_options' ) ) : ?>
+					<a class="act muted" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=consensus_timeline_hide&id=' . rawurlencode( $e['id'] ) ), 'consensus_timeline_hide_' . $e['id'] ) ); ?>"><?php echo esc_html( consensus_t( 'hide' ) ); ?></a>
+				<?php endif; ?>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+	<?php
 }
 
 /* Widget in bacheca: ultimi 7 giorni contro i 7 precedenti. */
@@ -409,6 +702,10 @@ function consensus_dashboard_widget() {
 				</tr>
 			<?php endforeach; ?>
 		</table>
+	<?php endif; ?>
+	<?php $ev = consensus_timeline(); if ( $ev ) : $last = end( $ev ); ?>
+		<p class="muted"><?php echo esc_html( sprintf( consensus_t( 'w_last' ), $last['text'], wp_date( 'j/m/Y', $last['ts'] ) ) ); ?>
+			<a href="<?php echo esc_url( add_query_arg( 'cmp', $last['id'], admin_url( 'tools.php?page=consensus-stats' ) ) . '#consensus-compare' ); ?>"><?php echo esc_html( consensus_t( 'go' ) ); ?></a></p>
 	<?php endif; ?>
 	<p style="margin-bottom:0"><a href="<?php echo esc_url( admin_url( 'tools.php?page=consensus-stats' ) ); ?>"><?php echo esc_html( consensus_t( 'details' ) ); ?></a></p>
 	<?php
