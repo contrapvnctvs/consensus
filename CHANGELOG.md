@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.9 · 2026-12-18
+- Accetta a destra e Rifiuta a sinistra, nel banner e nelle preferenze (su smartphone, nelle preferenze, i pulsanti restano impilati). Cambia solo l'ordine visivo: per la tastiera e i lettori di schermo l'ordine resta lo stesso.
+
 ## 1.0.8 · 2026-12-17
 - Riaprono le preferenze anche i link rimasti da CookieYes (classe `cky-banner-element`), per i siti migrati.
 

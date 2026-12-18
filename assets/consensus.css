@@ -54,6 +54,16 @@
    (la libreria li impila con !important sotto i 640 px). */
 #cc-main .cm .cm__btns .cm__btn-group:first-child { display: flex !important; flex-direction: row !important; gap: 10px; }
 #cc-main .cm .cm__btns .cm__btn-group:first-child .cm__btn { flex: 1 1 0 !important; margin: 0 !important; min-width: 0; padding-left: .6em; padding-right: .6em; }
+/* Accetta a destra, Rifiuta a sinistra (la maggior parte degli utenti è destrorsa).
+   Solo ordine visivo: nel DOM e per la tastiera Accetta resta il primo. */
+#cc-main .cm .cm__btns .cm__btn-group:first-child .cm__btn[data-role="all"] { order: 2; }
+#cc-main .cm .cm__btns .cm__btn-group:first-child .cm__btn[data-role="necessary"] { order: 1; }
+#cc-main .pm__footer .pm__btn-group { gap: .375rem; }
+#cc-main .pm__footer .pm__btn-group .pm__btn { margin: 0 !important; }
+@media (min-width: 641px) {
+	#cc-main .pm__footer .pm__btn-group .pm__btn[data-role="all"] { order: 2; }
+	#cc-main .pm__footer .pm__btn-group .pm__btn[data-role="necessary"] { order: 1; }
+}
 /* Rifiuta: stessa dimensione, stesso peso del testo e stessa posizione di Accetta,
    ma colore neutro con bordo grigio sottile. */
 #cc-main .cm__btn[data-role="necessary"],
